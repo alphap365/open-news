@@ -121,6 +121,19 @@ def test_rank_search_in_narrows_fields():
     assert only_title[0]["title"] == "needle in title"
 
 
+def test_rank_search_in_body_uses_article_text():
+    articles = [
+        {"title": "unrelated", "text": "general news"},
+        {"title": "matching", "text": "needle here"},
+    ]
+
+    ranked = rank_articles(
+        articles, query="needle", method="basic", search_in=["body"]
+    )
+
+    assert ranked[0]["title"] == "matching"
+
+
 def test_rank_top_k_limits_results():
     articles = [{"title": f"S{i}"} for i in range(10)]
     result = rank_articles(articles, query="S", top_k=3)
@@ -138,3 +151,11 @@ def test_score_basic_empty_query_tokens():
 
 def test_score_tfidf_empty_corpus():
     assert _score_tfidf([], ["x"]) == []
+
+
+def test_score_bm25_empty_searchable_corpus_returns_zero_scores():
+    assert rank_mod._score_bm25(["", "  ", "..."], ["needle"]) == [
+        0.0,
+        0.0,
+        0.0,
+    ]

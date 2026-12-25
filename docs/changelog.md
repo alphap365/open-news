@@ -4,6 +4,19 @@ This file tracks the project’s release history in a clear, version-by-version 
 
 The notes follow the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with a focus on what changed and why it mattered.
 
+# [1.0.8] - 2026-12-25
+
+> **Final release - deprecated.** Open News is deprecated in favour of
+> [rsnews](https://github.com/alphap365/rsnews) (PyPI: `rsnews`). This
+> release exists only to point existing users at the successor; the
+> repository is archived after publication.
+
+## Changed
+
+- README replaced with a deprecation notice and migration guide.
+- Pending work at deprecation time (CLI, ranking, TUI scaffold) is
+  preserved in git history as-is.
+
 # [1.0.7b2] — 2026-11-22
 
 > **This is a pre-release.** It builds on `1.0.7b1` with improved body search,
@@ -36,6 +49,30 @@ The notes follow the spirit of [Keep a Changelog](https://keepachangelog.com/en/
   quota.
 - Google News links with opaque article tokens can resolve to publisher URLs
   without relying on the removed third-party decoder package.
+
+## 🔀 Merged pull requests
+
+Merged between [`v1.0.7b1`](https://github.com/alphap365/open-news/releases/tag/v1.0.7b1)
+and [`v1.0.7b2`](https://github.com/alphap365/open-news/releases/tag/v1.0.7b2):
+
+- [#8](https://github.com/alphap365/open-news/pull/8) — improve body-keyword
+  search by fetching candidates in batches until enough matches are found.
+- [#9](https://github.com/alphap365/open-news/pull/9) — update
+  `actions/setup-python` from 5 to 7.
+- [#10](https://github.com/alphap365/open-news/pull/10) — update
+  `actions/download-artifact` from 4 to 8.
+- [#11](https://github.com/alphap365/open-news/pull/11) — update
+  `astral-sh/setup-uv` from 6 to 7.
+- [#12](https://github.com/alphap365/open-news/pull/12) — update
+  `pypa/cibuildwheel` from 4.2.0 to 4.3.5.
+- [#13](https://github.com/alphap365/open-news/pull/13) — update
+  `actions/upload-artifact` from 4 to 7.
+- [#15](https://github.com/alphap365/open-news/pull/15) — update
+  `docker/setup-qemu-action` from 3 to 4.
+- [#16](https://github.com/alphap365/open-news/pull/16) — update seven Python
+  dependencies.
+
+**Tag comparison:** [v1.0.7b1...v1.0.7b2](https://github.com/alphap365/open-news/compare/v1.0.7b1...v1.0.7b2).
 
 ---
 

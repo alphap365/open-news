@@ -25,7 +25,7 @@ _DEFAULT_SEARCH_IN = ("title", "description", "text")
 def _article_text(article: Dict, search_in: Iterable[str]) -> str:
     parts = []
     for field in search_in:
-        val = article.get(field)
+        val = article.get("text" if field == "body" else field)
         if isinstance(val, str) and val:
             parts.append(val)
     return nfc(" ".join(parts))
@@ -73,6 +73,9 @@ def _score_tfidf(texts: List[str], query_tokens: List[str]) -> List[float]:
 def _score_bm25(texts: List[str], query_tokens: List[str]) -> Optional[List[float]]:
     """BM25 via bm25s. Returns None if the optional dep is missing or the
     call fails (version drift is common — always fall back, never raise)."""
+    if not query_tokens or not any(_tokenize(text) for text in texts):
+        return [0.0] * len(texts)
+
     try:
         import bm25s
     except ImportError:

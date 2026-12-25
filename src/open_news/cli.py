@@ -41,6 +41,18 @@ def _load_user_config() -> Dict[str, Any]:
         return {}
 
 
+def save_config(data: Dict[str, Any]) -> None:
+    """Merge and persist user config. Used by the TUI's SAVE SETTINGS button."""
+    merged = _load_user_config()
+    merged.update(data)
+    try:
+        os.makedirs(os.path.dirname(_CONFIG_PATH), exist_ok=True)
+        with open(_CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(merged, f, indent=2, ensure_ascii=False)
+    except OSError:
+        pass
+
+
 _CONFIG = _load_user_config()
 
 
@@ -400,6 +412,7 @@ def build_parser() -> argparse.ArgumentParser:
             '  open-news search-site "climate policy" reuters.com\n'
             "  open-news summarize https://example.com/a https://example.com/b\n"
             "  open-news export ai.json --md ai.md\n"
+            "  open-news tui\n"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -659,6 +672,41 @@ def build_parser() -> argparse.ArgumentParser:
         help="Markdown: include all cluster members, not just representatives.",
     )
 
+    # --- tui ---
+    tui_p = subparsers.add_parser(
+        "tui",
+        help="Launch the interactive terminal UI.",
+        description=(
+            "Launch the monochrome interactive TUI for acquire / live-search / "
+            "settings. Uses the same API and post-processing as the CLI subcommands."
+        ),
+    )
+    tui_p.add_argument(
+        "--category",
+        default=cfg_category,
+        choices=[
+            "general",
+            "business",
+            "tech",
+            "sports",
+            "health",
+            "science",
+            "entertainment",
+        ],
+        help="Initial category (overrides config default).",
+    )
+    tui_p.add_argument(
+        "--language",
+        default=cfg_language,
+        help="Initial ISO 639-1 language code.",
+    )
+    tui_p.add_argument(
+        "--sort",
+        default=cfg_sort if cfg_sort in ("date", "relevance") else "date",
+        choices=["date", "relevance"],
+        help="Initial sort order.",
+    )
+
     return parser
 
 
@@ -872,6 +920,15 @@ def _run(args: argparse.Namespace) -> None:
         if args.text:
             _export.to_text(items, path=args.text)
             print(C.dim(f"Wrote {args.text}"), file=sys.stderr)
+
+    elif args.command == "tui":
+        from .ui.tui import OpenNewsTUI
+
+        OpenNewsTUI.start(
+            category=args.category,
+            language=args.language,
+            sort_by=args.sort,
+        )
 
 
 def main() -> None:
